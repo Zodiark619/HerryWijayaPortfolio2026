@@ -1,0 +1,112 @@
+﻿<h2>Todo List</h2>
+<input type="text" id="todoName" placeholder="Todo name" />
+<button id="addBtn">Add</button> 
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Completed</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody id="todoTable"></tbody>
+</table>
+@section Scripts {
+<script>
+         document.addEventListener("DOMContentLoaded", function () {
+
+            loadTodos();
+
+            document.getElementById("addBtn")
+                .addEventListener("click", addTodo);
+             document.getElementById("todoTable")
+        .addEventListener("click", function (e) {
+
+            if (e.target.classList.contains("editBtn")) {
+                const id = e.target.getAttribute("data-id");
+                editTodo(id);
+            }
+
+            if (e.target.classList.contains("deleteBtn")) {
+                const id = e.target.getAttribute("data-id");
+                deleteTodo(id);
+            }
+        });
+        });
+
+               function loadTodos() {
+                   //table.innerHTML = `<tr><td colspan="3">Loading...</td></tr>`;
+            fetch('http://localhost:5051/api/todo')
+                .then(response => {
+                    if (!response.ok) throw new Error("Failed to load");
+                    return response.json();
+                })
+                .then(data => {
+
+                    let table = document.getElementById("todoTable");
+                    table.innerHTML = ""; // clear table
+
+                    if (data.length === 0) {
+                        table.innerHTML = `<tr><td colspan="3">No todos found</td></tr>`;
+                        return;
+                    }
+
+                    data.forEach(todo => {
+                        let row = `<tr>
+                                    <td>${todo.name}</td>
+                                    <td>${todo.isCompleted}</td>
+                                    <td>
+                                        <button class="editBtn" data-id="${todo.id}">Edit</button>
+                                        <button class="deleteBtn" data-id="${todo.id}">Delete</button>
+                                    </td>
+                                   </tr>`;
+
+                        table.insertAdjacentHTML("beforeend", row);
+                    });
+                })
+                .catch(error => console.error(error));
+        }
+
+
+
+
+
+
+                function deleteTodo(id) {
+            fetch(`http://localhost:5051/api/todo/${id}`, {
+                method: "DELETE"
+            })
+            .then(response => {
+                if (!response.ok) throw new Error("Delete failed");
+                loadTodos();
+            })
+            .catch(error => console.error(error));
+        }
+
+        function editTodo(id) {
+            console.log("Edit clicked for id:", id);
+            // open modal or send PUT request
+        }
+        function addTodo() {
+            const name = document.getElementById("todoName").value;
+
+            fetch('http://localhost:5051/api/todo', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name: name,
+                    expirationDate: null
+                })
+            })
+            .then(response => {
+                if (!response.ok) throw new Error("Failed to create");
+                return response.json();
+            })
+            .then(() => {
+                document.getElementById("todoName").value = "";
+                loadTodos(); // reload table without full page refresh
+            })
+            .catch(error => console.error(error));
+        }
+
+</script>}

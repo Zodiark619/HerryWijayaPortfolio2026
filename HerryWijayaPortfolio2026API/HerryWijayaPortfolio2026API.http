@@ -1,0 +1,6 @@
+@HerryWijayaPortfolio2026API_HostAddress = http://localhost:5051
+
+GET {{HerryWijayaPortfolio2026API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
